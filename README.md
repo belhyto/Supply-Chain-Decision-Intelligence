@@ -37,6 +37,8 @@ Invalid configuration fails at backend startup with a clear error. Request weigh
 ```bash
 cd backend
 python -m venv .venv
+or 
+py -3.15 -m venv .venv
 # Windows:
 .venv\Scripts\activate
 # macOS/Linux:
@@ -58,6 +60,15 @@ npm run dev
 ```
 Open the URL printed by Vite (usually http://localhost:5173).
 In development, Vite proxies `/api` requests to the FastAPI backend at `http://127.0.0.1:8000`.
+
+## Deploy with Vercel
+The root `vercel.json` configures Vercel Services to deploy the Vite frontend and FastAPI backend together. API requests under `/api/` are routed to FastAPI; other paths are served by the frontend. Vercel Services is currently in beta.
+
+1. Create a Vercel project from this repository, keeping the project root at the repository root.
+2. Add `DATABASE_URL` as an environment variable in the Vercel project settings. For Supabase, use the transaction pooler connection string for serverless deployments; the backend selects Psycopg 3 and applies Vercel pooler settings automatically. Do not commit database credentials or `.env` files.
+3. Deploy from the Vercel dashboard or run `npx vercel@latest` from the repository root after signing in with `npx vercel@latest login`.
+
+The backend requires `DATABASE_URL` during startup and creates/validates its schema on startup. A deployment without a reachable PostgreSQL database will not serve API requests.
 
 ## Default training scenario
 `SCN-001` models a high-demand stockout risk with three supplier alternatives. The selector includes 23 further synthetic cases covering supplier disruption, cost and quality risk, capacity constraints, transport interruptions, perishable goods, customs, launches, and sustainability requirements. Four decision-maker profiles—Procurement Manager, Operations Manager, Risk & Quality Manager, and Supply Chain Director—evaluate each situation. Scenario-specific operational weights and supplier scores are loaded from CSV.
